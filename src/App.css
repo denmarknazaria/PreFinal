@@ -601,7 +601,7 @@ html, body {
   height: 40px;
   border: none;
   border-radius: var(--radius-md);
-  background: var(--accent);
+  background: var(--accent);  
   color: var(--accent-text);
   font-size: 13px;
   font-weight: 700;
@@ -612,6 +612,156 @@ html, body {
 
 .checkout-btn:hover {
   background: var(--accent-hover);
+}
+
+/* Low stock badge on cards */
+.low-stock-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background-color: #e63946;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.menu-image-container {
+  position: relative;
+}
+
+/* Add Product button next to category dropdown */
+.add-product-btn {
+  background-color: #111;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+.add-product-btn:hover {
+  background-color: #333;
+}
+
+/* Product Detail Page */
+.product-detail-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin-bottom: 16px;
+  color: #333;
+}
+
+.product-detail-content {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.detail-image-container {
+  flex: 1;
+  min-width: 280px;
+}
+
+.detail-image {
+  width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.detail-info {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-title {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.detail-price {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.low-stock-text {
+  color: #e63946;
+  font-weight: 600;
+}
+
+.stock-text {
+  color: #2a9d8f;
+  font-weight: 600;
+}
+
+.detail-description {
+  color: #555;
+  line-height: 1.5;
+}
+
+.detail-specs {
+  color: #444;
+}
+
+/* Add Product Form */
+.add-product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.form-input {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.form-error {
+  color: #e63946;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0;
+}
+.submit-product-btn {
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background-color: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: background-color 0.2s ease;
+}
+
+.submit-product-btn:hover {
+  background-color: #333;
+}
+
+.menu-image-container,
+.item-title {
+  cursor: pointer;
 }
 
 /* ─── Scrollbar ─────────────────────────────────────────────── */

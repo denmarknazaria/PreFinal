@@ -1,7 +1,21 @@
 import { useState } from "react";
 import Menu from "./menu-item";
-import { PRODUCTS, CATEGORIES, } from "./item-image";
+import ProductDetail from "./product-details";
+import AddProductForm from "./add-product-form";
+import { PRODUCTS, CATEGORIES } from "./item-image";
 import "./App.css";
+
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  rating: number;
+  image: string;
+  category: string;
+  description: string;
+  specs: string;
+  quantity: number;
+}
 
 interface OrderItem {
   name: string;
@@ -11,26 +25,36 @@ interface OrderItem {
 }
 
 function App() {
+  const [isAddFormOpen, setIsAddFormOpen] = useState(false);
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const filteredProducts = selectedCategory === "All"
-    ? PRODUCTS
-    : PRODUCTS.filter(product => product.category === selectedCategory);
+    ? products
+    : products.filter(product => product.category === selectedCategory);
 
-  const handleAddToOrder = (name: string, price: number, image: string, quantity: number) => {
-    setOrders(prevOrders => {
-      const existing = prevOrders.find(item => item.name === name);
-      if (existing) {
-        return prevOrders.map(item =>
-          item.name === name ? { ...item, quantity: item.quantity + quantity } : item
-        );
-      }
-      return [...prevOrders, { name, price, image, quantity }];
-    });
-  };
+    const handleAddToOrder = (id: number, name: string, price: number, image: string, quantity: number) => {
+      setOrders(prevOrders => {
+        const existing = prevOrders.find(item => item.name === name);
+        if (existing) {
+          return prevOrders.map(item =>
+            item.name === name ? { ...item, quantity: item.quantity + quantity } : item
+          );
+        }
+        return [...prevOrders, { name, price, image, quantity }];
+      });
 
+      setProducts(prevProducts =>
+        prevProducts.map(product =>
+          product.id === id
+            ? { ...product, quantity: Math.max(0, product.quantity - quantity) }
+            : product
+        )
+      );
+    };
   const handleUpdateQuantity = (name: string, delta: number) => {
     setOrders(prevOrders =>
       prevOrders
@@ -46,17 +70,33 @@ function App() {
   const handleClearOrder = () => {
     setOrders([]);
     setIsCartOpen(false);
-
   }
-  
+
+  const handleAddProduct = (newProduct: Product) => {
+    setProducts(prev => [...prev, newProduct]);
+  };
+
   const totalItems = orders.reduce((sum, item) => sum + item.quantity, 0);
 
-  const itemsTotalPrice = orders.reduce(
+  const subtotal = orders.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
   const shippingFee = 50;
-  const totalPrice = itemsTotalPrice + shippingFee;
+  const totalPrice = subtotal + shippingFee;
+
+  if (selectedProduct) {
+    return (
+      <ProductDetail
+        product={selectedProduct}
+        onBack={() => setSelectedProduct(null)}
+        onAddToOrder={(qty) =>
+          handleAddToOrder(selectedProduct.id, selectedProduct.name, selectedProduct.price, selectedProduct.image, qty)
+        }
+      />
+    );
+  }
+
   return (
     <div className="app-layout">
        <header className="shop-header">
@@ -92,6 +132,9 @@ function App() {
                     {totalItems === 0 ? "Cart" : `${totalItems} items | ₱${totalPrice.toLocaleString()}`}
                    </span>
                 </div>
+                <button className="add-product-btn" onClick={() => setIsAddFormOpen(true)}>
+                     + Add Product
+                  </button>
       
               </div>
             
@@ -101,15 +144,20 @@ function App() {
           <div className="menu">
             {filteredProducts.map(product => (
               <Menu
-                key={product.name}
+                key={product.id}
+                id={product.id}
                 image={product.image}
                 price={product.price}
                 rating={product.rating}
                 name={product.name}
-                onAddToOrder={(qty) => handleAddToOrder(product.name, product.price, product.image, qty)}
+                stock={product.quantity}
+                quantity={product.quantity}
+                onAddToOrder={(qty) => handleAddToOrder(product.id, product.name, product.price, product.image, qty)}
+                onViewDetails={() => setSelectedProduct(product)}
               />
             ))}
           </div>
+          
         </main>
       </div>
 
@@ -138,7 +186,7 @@ function App() {
                       <div className="order-item-pricing">
                         <span className="order-item-subtotal">₱{(item.price * item.quantity).toLocaleString()}</span>
                         <div className="order-item-controls">
-                          <button onClick={() => handleUpdateQuantity(item.name, -1)} className="order-qty-btn">−</button>
+                          <button onClick={() => handleUpdateQuantity(item.name, -1)} className="order-qty-btn">-</button>
                           <span className="order-qty-val">{item.quantity}</span>
                           <button onClick={() => handleUpdateQuantity(item.name, 1)} className="order-qty-btn">+</button>
                         </div>
@@ -153,6 +201,11 @@ function App() {
                   <span>Total Items</span>
                   <span className="summary-val">{totalItems}</span>
                 </div>
+
+                <div className="summary-row">
+                 <span>Subtotal</span>
+                 <span>₱{subtotal.toLocaleString()}</span>
+                 </div>
              
                 <div className="summary-row">
                   <span>Shipping Fee</span>
@@ -173,7 +226,14 @@ function App() {
           </div>
         </div>
       )}
+      {isAddFormOpen && (
+      <AddProductForm
+      onAddProduct={handleAddProduct}
+      onClose={() => setIsAddFormOpen(false)}
+       />
+)}
     </div>
+
   );
 }
 
